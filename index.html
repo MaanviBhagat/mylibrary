@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cozy Vintage Bookshop</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Georgia', serif;
+            background: linear-gradient(to bottom, #3d2817 0%, #5c4033 50%, #3d2817 100%);
+            min-height: 100vh;
+            color: #f4e8d0;
+            overflow-x: hidden;
+        }
+
+        .shop-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .shop-header {
+            text-align: center;
+            padding: 30px 20px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 15px;
+            margin-bottom: 30px;
+            border: 2px solid #8b7355;
+        }
+
+        .shop-header h1 {
+            font-size: 3em;
+            color: #f4e8d0;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.8);
+            margin-bottom: 10px;
+        }
+
+        .shop-header p {
+            font-size: 1.2em;
+            color: #d4c4a8;
+            font-style: italic;
+        }
+
+        .bookshelf {
+            background: linear-gradient(to bottom, #6b4423, #5c3a1f);
+            border-radius: 10px;
+            padding: 30px 20px;
+            margin-bottom: 40px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            border: 3px solid #8b7355;
+            position: relative;
+        }
+
+        .bookshelf::before {
+            content: '';
+            position: absolute;
+            top: -3px;
+            left: 0;
+            right: 0;
+            height: 8px;
+            background: #8b7355;
+            border-radius: 10px 10px 0 0;
+        }
+
+        .shelf-label {
+            text-align: center;
+            font-size: 1.5em;
+            margin-bottom: 20px;
+            color: #f4e8d0;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .books-row {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+            justify-content: center;
+            padding: 20px 0;
+        }
+
+        .book {
+            width: 150px;
+            height: 220px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            border-radius: 5px;
+            box-shadow: 3px 3px 10px rgba(0, 0, 0, 0.5);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 15px 10px;
+            text-align: center;
+        }
+
+        .book:hover {
+            transform: translateY(-10px) scale(1.05);
+            box-shadow: 5px 5px 20px rgba(0, 0, 0, 0.7);
+        }
+
+        .book-title {
+            font-size: 0.9em;
+            font-weight: bold;
+            color: white;
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.8);
+            margin-bottom: 5px;
+        }
+
+        .book-author {
+            font-size: 0.7em;
+            color: rgba(255, 255, 255, 0.8);
+            font-style: italic;
+        }
+
+        .book-ranking {
+            font-size: 0.65em;
+            color: rgba(255, 255, 255, 0.7);
+            margin-top: auto;
+        }
+
+        /* Book Colors */
+        .book-1 { background: linear-gradient(135deg, #7c3aed, #a855f7); }
+        .book-2 { background: linear-gradient(135deg, #4a5568, #2d3748); }
+        .book-3 { background: linear-gradient(135deg, #9333ea, #c084fc); }
+        .book-4 { background: linear-gradient(135deg, #f472b6, #ec4899); }
+        .book-5 { background: linear-gradient(135deg, #1e3a5f, #2d5a8a); }
+        .book-6 { background: linear-gradient(135deg, #0ea5e9, #38bdf8); }
+        .book-7 { background: linear-gradient(135deg, #f59e0b, #fbbf24); }
+        .book-8 { background: linear-gradient(135deg, #ef4444, #dc2626); }
+        .book-9 { background: linear-gradient(135deg, #ec4899, #f472b6); }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.9);
+            z-index: 1000;
+            overflow-y: auto;
+        }
+
+        .modal.active {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .modal-content {
+            background: linear-gradient(to bottom, #f4e8d0, #e8dcc8);
+            max-width: 800px;
+            width: 100%;
+            border-radius: 15px;
+            padding: 40px;
+            position: relative;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.8);
+            border: 3px solid #8b7355;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .close-btn {
+            position: absolute;
+            top: 20px;
+            right: 25px;
+            font-size: 2em;
+            cursor: pointer;
+            color: #5c3a1f;
+            transition: color 0.3s;
+        }
+
+        .close-btn:hover {
+            color: #8b4513;
+        }
+
+        .modal-header {
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #8b7355;
+        }
+
+        .modal-title {
+            font-size: 2.2em;
+            color: #3d2817;
+            margin-bottom: 10px;
+        }
+
+        .modal-meta {
+            font-size: 1em;
+            color: #5c3a1f;
+            font-style: italic;
+        }
+
+        .modal-body {
+            color: #3d2817;
+            font-size: 1.1em;
+            line-height: 1.8;
+            text-align: justify;
+        }
+
+        .modal-body p {
+            margin-bottom: 15px;
+        }
+
+        .lamp {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            font-size: 3em;
+            animation: flicker 3s infinite;
+        }
+
+        @keyframes flicker {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.8; }
+        }
+
+        @media (max-width: 768px) {
+            .shop-header h1 {
+                font-size: 2em;
+            }
+
+            .book {
+                width: 120px;
+                height: 180px;
+            }
+
+            .modal-content {
+                padding: 30px 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="lamp">🕯️</div>
+    
+    <div class="shop-container">
+        <div class="shop-header">
+            <h1>📚 The Cozy Corner Bookshop 📚</h1>
+            <p>"Where stories come alive and hearts find their tales..."</p>
+        </div>
+
+        <div class="bookshelf">
+            <div class="shelf-label">Romance & Love Stories</div>
+            <div class="books-row">
+                <div class="book book-1" data-book="hearts">
+                    <div>
+                        <div class="book-title">When Two Hearts Collide</div>
+                        <div class="book-author">A College Romance</div>
+                    </div>
+                    <div class="book-ranking">#411 IN CRUSH</div>
+                </div>
+                <div class="book book-2" data-book="accepting">
+                    <div>
+                        <div class="book-title">Accepting Love Again</div>
+                        <div class="book-author">A Princess's Tale</div>
+                    </div>
+                    <div class="book-ranking">96 👁️ • 6 ⭐</div>
+                </div>
+                <div class="book book-9" data-book="innocent">
+                    <div>
+                        <div class="book-title">His Innocent Girl</div>
+                        <div class="book-author">High School Sweet Hearts #2</div>
+                    </div>
+                    <div class="book-ranking">395 👁️ • 61 ⭐</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="bookshelf">
+            <div class="shelf-label">Life Stories & Philosophy</div>
+            <div class="books-row">
+                <div class="book book-3" data-book="brainwork">
+                    <div>
+                        <div class="book-title">My Brainwork</div>
+                        <div class="book-author">Theories from Whimsical Onism</div>
+                    </div>
+                    <div class="book-ranking">#663 IN THEORIES</div>
+                </div>
+                <div class="book book-4" data-book="poems">
+                    <div>
+                        <div class="book-title">My Brainwork 1</div>
+                        <div class="book-author">Collection of Poems</div>
+                    </div>
+                    <div class="book-ranking">#40 IN MARATHI</div>
+                </div>
+                <div class="book book-5" data-book="mylife">
+                    <div>
+                        <div class="book-title">My Life, My Imperfect Story</div>
+                        <div class="book-author">A Teenager's Journey</div>
+                    </div>
+                    <div class="book-ranking">#412 IN SUPPORT</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="bookshelf">
+            <div class="shelf-label">Contemporary Tales</div>
+            <div class="books-row">
+                <div class="book book-6" data-book="missed">
+                    <div>
+                        <div class="book-title">That One Missed Call</div>
+                        <div class="book-author">A Short Story</div>
+                    </div>
+                    <div class="book-ranking">#19 IN DIALOGUES</div>
+                </div>
+                <div class="book book-7" data-book="changer">
+                    <div>
+                        <div class="book-title">His Life Changer</div>
+                        <div class="book-author">Rutvika's Story</div>
+                    </div>
+                    <div class="book-ranking">#650 IN STEPSIBLINGS</div>
+                </div>
+                <div class="book book-8" data-book="fabulous">
+                    <div>
+                        <div class="book-title">The Fabulous Six Club</div>
+                        <div class="book-author">Friendship & Adventure</div>
+                    </div>
+                    <div class="book-ranking">#256 IN UNUSUAL</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="bookModal">
+        <div class="modal-content">
+            <span class="close-btn" id="closeBtn">&times;</span>
+            <div class="modal-header">
+                <h2 class="modal-title" id="modalTitle"></h2>
+                <p class="modal-meta" id="modalMeta"></p>
+            </div>
+            <div class="modal-body" id="modalBody"></div>
+        </div>
+    </div>
+
+    <script>
+        const books = {
+            hearts: {
+                title: "When Two Hearts Collide",
+                meta: "A College Romance | #411 IN CRUSH",
+                content: `Dear Diary, I never expected to have a crush once again in college. Finally, I'm in my last year and when I thought I had a chance with my crush, now we...
+
+This is a story about unexpected love finding its way into the most unexpected places. When two hearts collide in the busy corridors of college life, magic happens. 
+
+Our protagonist never thought she'd fall in love again, especially not in her final year. But destiny had other plans. Between study sessions and campus events, between shared glances and stolen moments, a beautiful story unfolds.
+
+Sometimes the heart knows what it wants before the mind catches up. Sometimes love comes when you least expect it. And sometimes, two hearts colliding creates a symphony that echoes through time.`
+            },
+            accepting: {
+                title: "Accepting Love Again",
+                meta: "A Princess's Tale | Mother • Romance • Love",
+                content: `Once upon a time, there was a princess. A princess who was still fighting for herself. But suddenly the need to fight for her spoiled her life disappeared from h...
+
+This is a tale of resilience, healing, and finding love when you thought your heart was closed forever. 
+
+A princess who had built walls around her heart, who fought battles both within and without, suddenly finds that her struggles transform into something beautiful. When the weight of expectation lifts, when the need to prove herself fades, she discovers something profound.
+
+Love doesn't always come in grand gestures. Sometimes it arrives quietly, in the gentle understanding of another soul. Sometimes accepting love again means accepting yourself first. This is a story about second chances, about mothers and daughters, about romance that heals rather than hurts.`
+            },
+            innocent: {
+                title: "His Innocent Girl",
+                meta: "Book 2 in the High School Sweet Hearts Series | Love • Friends • Friendship",
+                content: `Book 2 in the High School Sweet Hearts series! This is a snobby, rich brat has been suddenly kidnapped on the first day of school. The kidnapper places he...
+
+In this thrilling continuation of the High School Sweet Hearts series, innocence meets danger in the most unexpected way.
+
+She was just a girl living her life - perhaps a bit privileged, perhaps a bit naive. But when danger strikes on what should have been an ordinary school day, everything changes. 
+
+This is a story about discovering strength you didn't know you had, about friendship that survives the worst storms, and about love that blooms even in darkness. It's about being underestimated and proving everyone wrong. It's about being his innocent girl but finding your own fierce spirit.
+
+Sometimes the biggest adventures find us when we're least prepared. Sometimes the person we think we are isn't who we're meant to become.`
+            },
+            brainwork: {
+                title: "My Brainwork: Theories from my Whimsical Onism",
+                meta: "#663 IN THEORIES",
+                content: `We live in a really small world. And still in that small world we have so much to explore. Theories about life, about the world and about the mysteries of the consists of such beautiful theories I...
+
+This is a collection of musings on life, the universe, and everything in between. 
+
+Have you ever stopped to think about how vast yet small our world truly is? How we're connected to everyone and everything, yet somehow isolated in our own experiences? This is what onism is - the awareness of how little of the world you'll experience.
+
+These theories explore the beautiful paradoxes of existence. Why do we feel nostalgia for places we've never been? Why does time feel different at different ages? What makes a moment memorable versus forgettable?
+
+From the philosophical to the practical, from the whimsical to the profound, these pages contain thoughts that might just change how you see the world around you. Welcome to the mysteries that make life worth living.`
+            },
+            poems: {
+                title: "My Brainwork 1: Collection of Poems",
+                meta: "#40 IN MARATHI | 34.7K 👁️ • 705 ⭐",
+                content: `Hi everyone. I have decided to post my various thoughts via poems. The poems will be arranged according to different topics. You can read according to your likes like them. Also, if you find t...
+
+Poetry is the language of the soul, and here I bare mine to you.
+
+This collection spans the spectrum of human emotion and experience. From love to loss, from joy to sorrow, from hope to despair and back again. Some poems are in English, some in Marathi, but all come from the heart.
+
+Each poem is a window into a moment, a feeling, a truth that needed to be expressed. Some will make you smile, some might make you cry, and some might make you see the world differently.
+
+Topics include love, friendship, family, dreams, fears, and the beautiful chaos of everyday life. Whether you're looking for something to resonate with your current mood or wanting to explore new perspectives, these verses await you.
+
+Read them in order or jump around. Let the words find you when you need them most.`
+            },
+            mylife: {
+                title: "My Life, My Imperfect Story",
+                meta: "#412 IN SUPPORT | A Teenager's Life",
+                content: `School life is one of the best stages of life. But it also comes with its fair share of obstacles. A teenager's life is full of various issues ranging from identity crises, mood swings, to getting stuck in feelings between childish a...
+
+This is not a perfect story because life isn't perfect. This is real, raw, and honest.
+
+Being a teenager is complicated. One moment you're expected to act like an adult, the next you're told you're too young to understand. You're caught between childhood and adulthood, between who you were and who you're becoming.
+
+School brings its own challenges - academic pressure, social dynamics, finding where you belong. There are days when everything feels overwhelming, when you question yourself and your choices. There are days when you feel on top of the world.
+
+This is a story about navigating through those turbulent years. About making mistakes and learning from them. About friendships that shape you and heartbreaks that teach you. About family expectations and personal dreams.
+
+If you're going through something similar, know that you're not alone. We all have our imperfect stories, and that's what makes them beautiful.`
+            },
+            missed: {
+                title: "That One Missed Call",
+                meta: "#19 IN DIALOGUES | A Short Story",
+                content: `One night when "she" found a missed call on her phone. And when the sound of an unknown boy came, she disconnected on the other side, shy and nervous, wa...
+
+Have you ever wondered how a single moment can change everything? How one missed call can become the beginning of something extraordinary?
+
+This is a story about chance encounters in the digital age. About connections made through crackling phone lines and nervous laughter. About two souls finding each other in the most unexpected way.
+
+She never expected that answering a call from an unknown number would lead to this. He never imagined that dialing wrong number would lead him to the right person. 
+
+Through dialogue and emotion, through misunderstandings and revelations, their story unfolds one conversation at a time. Sometimes the best connections are the ones we never planned for.
+
+What starts as a simple mistake becomes something neither of them can ignore. Because sometimes, the universe has better plans than we do.`
+            },
+            changer: {
+                title: "His Life Changer",
+                meta: "#650 IN STEPSIBLINGS | 6.5K 👁️ • 591 ⭐",
+                content: `Rutvika: A simple girl with a not so simple life. She is loved by all of her friends and family. She has faced several problems in her life which made her what she is. She has a group of really great friends. But when she...
+
+Meet Rutvika - ordinary yet extraordinary, simple yet complex.
+
+Life has a way of throwing curveballs, and Rutvika has caught more than her fair share. But instead of breaking her, each challenge made her stronger, wiser, kinder. She's the friend everyone wants, the daughter every parent is proud of, the person who lights up a room.
+
+But then everything changes. New circumstances, new people, new challenges that test everything she thought she knew about herself and others.
+
+This is a story about transformation - not just hers, but of everyone around her. About how one person can change the trajectory of another's life simply by being themselves. About complicated family dynamics, about friendship that becomes family, and about finding love in the most unexpected places.
+
+Sometimes the person who changes your life is the one who needs you to change theirs too.`
+            },
+            fabulous: {
+                title: "The Fabulous Six Club",
+                meta: "#256 IN UNUSUAL | Friendship, Goals & Adventure",
+                content: `Evangeline, a really bubbly girl has found her group of friends. But she doesn't know much about them. But none of them are aware about what the future holds for them. Teacher, friendship goals and adv...
+
+Six friends. One unforgettable journey.
+
+Evangeline thought finding her group of friends was the end of her search for belonging. Little did she know it was just the beginning of an extraordinary adventure.
+
+They call themselves the Fabulous Six Club - six unique personalities brought together by fate, bound by friendship, destined for something greater than they ever imagined.
+
+There's Evangeline, the bubbly optimist. And five others, each with their own stories, their own secrets, their own dreams. Together, they're unstoppable. Separately, they're still figuring things out.
+
+This is a story about friendship that feels like family. About goals pursued together and dreams chased as a team. About adventures that test them, challenges that strengthen their bond, and moments that define who they're becoming.
+
+Because the best stories aren't about solo heroes - they're about the incredible things that happen when the right people find each other.`
+            }
+        };
+
+        const modal = document.getElementById('bookModal');
+        const closeBtn = document.getElementById('closeBtn');
+        const bookElements = document.querySelectorAll('.book');
+
+        bookElements.forEach(book => {
+            book.addEventListener('click', () => {
+                const bookId = book.dataset.book;
+                const bookData = books[bookId];
+                
+                document.getElementById('modalTitle').textContent = bookData.title;
+                document.getElementById('modalMeta').textContent = bookData.meta;
+                document.getElementById('modalBody').innerHTML = bookData.content.split('\n\n').map(p => `<p>${p}</p>`).join('');
+                
+                modal.classList.add('active');
+            });
+        });
+
+        closeBtn.addEventListener('click', () => {
+            modal.classList.remove('active');
+        });
+
+        modal.addEventListener('click', (e) => {
+            if (e.target === modal) {
+                modal.classList.remove('active');
+            }
+        });
+    </script>
+</body>
+</html>
